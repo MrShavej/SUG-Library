@@ -1,0 +1,379 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SUG - Online Library</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container nav-content">
+
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-book-open"></i>
+                SUG-LIBRARY<span>.</span>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html" class="active">Home</a>
+                <a href="books.html">Explore Books</a>
+                <a href="#categories">Categories</a>
+                <a href="#about">About Us</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="login.html" class="login-btn">Login</a>
+                <a href="register.html" class="register-btn">
+                    Get Started <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+        </div>
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+
+            <div class="hero-text">
+
+                <span class="tagline">
+                    <i class="fa-solid fa-book"></i>
+                    YOUR DIGITAL LIBRARY
+                </span>
+
+                <h1>
+                    Discover a World<br>
+                    Beyond <span>Books.</span>
+                </h1>
+
+                <p>
+                    Explore thousands of books, discover new ideas and
+                    make learning a part of your everyday life.
+                    Your next favourite book is waiting for you.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="books.html" class="primary-btn">
+                        Explore Books <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                    <a href="#about" class="secondary-btn">
+                        Learn More
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+
+                    <div>
+                        <h3>500+</h3>
+                        <p>Books</p>
+                    </div>
+
+                    <div>
+                        <h3>200+</h3>
+                        <p>Readers</p>
+                    </div>
+
+                    <div>
+                        <h3>20+</h3>
+                        <p>Categories</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="hero-image">
+
+                <div class="image-box">
+                    <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900"
+                        alt="Beautiful library">
+                </div>
+
+                <div class="floating-card">
+                    <i class="fa-solid fa-book-open-reader"></i>
+
+                    <div>
+                        <strong>Read More</strong>
+                        <span>Learn Every Day</span>
+                    </div>
+                </div>
+
+                <div class="circle-decoration"></div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="text" id="bookSearch"
+                    placeholder="Search books by title, author or category...">
+
+                <button onclick="searchBooks()">
+                    Search Books
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Categories -->
+    <section class="categories section-padding" id="categories">
+        <div class="container">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="small-heading">EXPLORE COLLECTIONS</span>
+                    <h2>Browse by <span>Category</span></h2>
+                </div>
+
+                <a href="books.html" class="view-link">
+                    View All <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            <div class="category-grid">
+
+                <a href="books.html?category=Programming" class="category-card">
+                    <div class="category-icon purple">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3>Programming</h3>
+                    <p>Technology & Coding</p>
+                </a>
+
+
+                <a href="books.html?category=Science" class="category-card">
+                    <div class="category-icon orange">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <h3>Science</h3>
+                    <p>Discover the Universe</p>
+                </a>
+
+
+                <a href="books.html?category=History" class="category-card">
+                    <div class="category-icon green">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                    <h3>History</h3>
+                    <p>Explore the Past</p>
+                </a>
+
+
+                <a href="books.html?category=Literature" class="category-card">
+                    <div class="category-icon pink">
+                        <i class="fa-solid fa-feather"></i>
+                    </div>
+                    <h3>Literature</h3>
+                    <p>Stories & Poetry</p>
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Featured Books -->
+    <section class="featured section-padding">
+        <div class="container">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="small-heading">HANDPICKED FOR YOU</span>
+                    <h2>Featured <span>Books</span></h2>
+                </div>
+
+                <a href="books.html" class="view-link">
+                    Explore All Books <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            <div class="book-grid">
+
+                <div class="book-card">
+                    <img src="https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg"
+                        alt="Clean Code">
+
+                    <div class="book-info">
+                        <span class="book-category">Programming</span>
+                        <h3>Clean Code</h3>
+                        <p>Robert C. Martin</p>
+
+                        <a href="books.html" class="book-link">
+                            View Details <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+
+                <div class="book-card">
+                    <img src="https://covers.openlibrary.org/b/isbn/9780131103627-L.jpg"
+                        alt="The C Programming Language">
+
+                    <div class="book-info">
+                        <span class="book-category">Programming</span>
+                        <h3>The C Programming Language</h3>
+                        <p>Brian W. Kernighan</p>
+
+                        <a href="books.html" class="book-link">
+                            View Details <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+
+                <div class="book-card">
+                    <img src="https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg"
+                        alt="The Great Gatsby">
+
+                    <div class="book-info">
+                        <span class="book-category">Literature</span>
+                        <h3>The Great Gatsby</h3>
+                        <p>F. Scott Fitzgerald</p>
+
+                        <a href="books.html" class="book-link">
+                            View Details <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+
+                <div class="book-card">
+                    <img src="https://covers.openlibrary.org/b/isbn/9780062315007-L.jpg"
+                        alt="Sapiens">
+
+                    <div class="book-info">
+                        <span class="book-category">History</span>
+                        <h3>Sapiens</h3>
+                        <p>Yuval Noah Harari</p>
+
+                        <a href="books.html" class="book-link">
+                            View Details <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about section-padding" id="about">
+        <div class="container about-content">
+
+            <div class="about-image">
+                <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=900"
+                    alt="Library interior">
+            </div>
+
+
+            <div class="about-text">
+
+                <span class="small-heading">ABOUT OUR LIBRARY</span>
+
+                <h2>
+                    Knowledge is the key to a
+                    <span>better future.</span>
+                </h2>
+
+                <p>
+                    SUG is a digital library platform designed to make
+                    book discovery and library management easier.
+                    Explore collections, find your favourite books and
+                    enjoy a smarter reading experience.
+                </p>
+
+                <a href="books.html" class="primary-btn">
+                    Start Exploring <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+
+            <div>
+                <a href="index.html" class="logo footer-logo">
+                    <i class="fa-solid fa-book-open"></i>
+                    SUG<span>.</span>
+                </a>
+
+                <p>Your digital destination for knowledge and discovery.</p>
+            </div>
+
+
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="books.html">Books</a>
+                <a href="login.html">Login</a>
+                <a href="register.html">Register</a>
+            </div>
+
+        </div>
+
+
+        <div class="copyright">
+            © 2026 SUG Library Management System. All rights reserved.
+        </div>
+
+    </footer>
+
+
+    <!-- JavaScript Files -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="js/supabase.js"></script>
+
+    <script src="js/script.js"></script>
+
+    <script src="js/chatbot.js"></script>
+
+</body>
+</html>
+```

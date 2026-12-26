@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Books - SUG Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f6fa;
+            color: #252525;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            padding: 10px;
+            margin-bottom: 35px;
+        }
+
+        .logo span {
+            color: #d6a77a;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 14px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #334681;
+            color: white;
+        }
+
+        .sidebar a i {
+            width: 25px;
+        }
+
+        .logout-btn {
+            cursor: pointer;
+            border: none;
+            background: #dc2626;
+            color: white;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .admin-info {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #334681;
+        }
+
+        .toolbar input {
+            max-width: 320px;
+        }
+
+        .toolbar select {
+            max-width: 200px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .primary-btn {
+            background: #172554;
+            color: white;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .secondary-btn {
+            background: #64748b;
+            color: white;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 7px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 6px;
+        }
+
+        .image-preview {
+            width: 85px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 7px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            color: #777;
+        }
+
+        .book-cover {
+            width: 45px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 5px;
+            background: #eee;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .unavailable {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: white;
+            margin: 2px;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .loading, .empty {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 8px;
+            }
+
+            .logo {
+                font-size: 17px;
+                padding: 5px;
+            }
+
+            .sidebar a {
+                text-align: center;
+                padding: 14px 5px;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 17px;
+            }
+
+            .logout-btn {
+                font-size: 0;
+            }
+
+            .main {
+                margin-left: 65px;
+                padding: 18px 12px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .admin-info {
+                font-size: 12px;
+                padding: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .toolbar input,
+            .toolbar select {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <i class="fa-solid fa-book-open"></i> SUG<span>.</span>
+    </div>
+
+    <a href="dashboard.html">
+        <i class="fa-solid fa-gauge"></i> Dashboard
+    </a>
+
+    <a href="books.html" class="active">
+        <i class="fa-solid fa-book"></i> Manage Books
+    </a>
+
+    <a href="students.html">
+        <i class="fa-solid fa-users"></i> Students
+    </a>
+
+    <a href="issues.html">
+        <i class="fa-solid fa-book-open-reader"></i> Book Requests
+    </a>
+
+    <button class="logout-btn" id="logoutBtn">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+
+</aside>
+
+
+<main class="main">
+
+    <div class="topbar">
+        <h1>Manage Books</h1>
+
+        <div class="admin-info">
+            <i class="fa-solid fa-user-shield"></i>
+            <span id="adminName">Admin</span>
+        </div>
+    </div>
+
+    <div id="message"></div>
+
+
+    <!-- ADD / EDIT BOOK FORM -->
+
+    <section class="section" id="formSection">
+
+        <h2 id="formHeading">
+            <i class="fa-solid fa-plus"></i> Add New Book
+        </h2>
+
+        <form id="bookForm">
+
+            <input type="hidden" id="bookId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Book Title *</label>
+                    <input type="text" id="title" required maxlength="200"
+                        placeholder="Enter book title">
+                </div>
+
+                <div class="form-group">
+                    <label>Author *</label>
+                    <input type="text" id="author" required maxlength="150"
+                        placeholder="Enter author name">
+                </div>
+
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" id="isbn" maxlength="30"
+                        placeholder="Enter ISBN">
+                </div>
+
+                <div class="form-group">
+                    <label>Publisher</label>
+                    <input type="text" id="publisher" maxlength="150"
+                        placeholder="Enter publisher">
+                </div>
+
+                <div class="form-group">
+                    <label>Publication Year</label>
+                    <input type="number" id="publicationYear"
+                        min="1000" max="9999" placeholder="e.g. 2024">
+                </div>
+
+                <div class="form-group">
+                    <label>Total Copies *</label>
+                    <input type="number" id="totalCopies" required
+                        min="1" value="1">
+                    <p class="hint">Total number of copies in the library.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Book Cover Image</label>
+                    <input type="file" id="coverImage" accept="image/jpeg,image/png,image/webp">
+                    <p class="hint">JPG, PNG or WEBP. Maximum 5 MB.</p>
+                    <img id="imagePreview" class="image-preview" alt="Book cover preview">
+                </div>
+
+                <div class="form-group full">
+                    <label>Description</label>
+                    <textarea id="description"
+                        placeholder="Write a short description about this book..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="primary-btn" id="saveBtn">
+                    <i class="fa-solid fa-plus"></i> Add Book
+                </button>
+
+                <button type="button" class="secondary-btn hidden"
+                    id="cancelBtn">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- BOOK LIST -->
+
+    <section class="section">
+
+        <h2><i class="fa-solid fa-book"></i> All Books</h2>
+
+        <div class="toolbar">
+
+            <input type="search" id="searchInput"
+                placeholder="Search by title or author...">
+
+            <select id="filterCategory">
+                <option value="">All Categories</option>
+            </select>
+
+            <button class="primary-btn" id="refreshBtn">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+
+        </div>
+
+        <div class="table-wrapper" id="booksContainer">
+            <div class="loading">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading books...
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+
+<script>
+
+    const client = window.supabaseClient;
+
+    const form = document.getElementById("bookForm");
+    const messageBox = document.getElementById("message");
+
+    let books = [];
+    let categories = [];
+    let editingBook = null;
+
+
+    // Check Admin
+    async function checkAdmin() {
+
+        const { data: { session }, error } =
+            await client.auth.getSession();
+
+        if (error) throw error;
+
+        if (!session) {
+            window.location.href = "../login.html";
+            return false;
+        }
+
+        const { data: profile, error: profileError } =
+            await client
+                .from("profiles")
+                .select("full_name, role")
+                .eq("id", session.user.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        if (profile.role !== "admin") {
+            alert("Admin access denied!");
+            window.location.href = "../student/dashboard.html";
+            return false;
+        }
+
+        document.getElementById("adminName").textContent =
+            profile.full_name || "Admin";
+
+        return true;
+    }
+
+
+    // Load Categories
+    async function loadCategories() {
+
+        const { data, error } = await client
+            .from("categories")
+            .select("id, name")
+            .order("name");
+
+        if (error) throw error;
+
+        categories = data || [];
+
+        const categorySelect = document.getElementById("category");
+        const filterSelect = document.getElementById("filterCategory");
+
+        categorySelect.innerHTML =
+            '<option value="">Select Category</option>';
+
+        filterSelect.innerHTML =
+            '<option value="">All Categories</option>';
+
+        categories.forEach(category => {
+
+            const option1 = document.createElement("option");
+            option1.value = category.id;
+            option1.textContent = category.name;
+            categorySelect.appendChild(option1);
+
+            const option2 = document.createElement("option");
+            option2.value = category.id;
+            option2.textContent = category.name;
+            filterSelect.appendChild(option2);
+
+        });
+
+    }
+
+
+    // Load Books
+    async function loadBooks() {
+
+        const container = document.getElementById("booksContainer");
+
+        container.innerHTML = `
+            <div class="loading">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading books...
+            </div>
+        `;
+
+        const { data, error } = await client
+            .from("books")
+            .select(`
+                id,
+                title,
+                author,
+                isbn,
+                description,
+                cover_url,
+                publisher,
+                publication_year,
+                total_copies,
+                available_copies,
+                category_id,
+                categories(name)
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        books = data || [];
+
+        renderBooks();
+
+    }
+
+
+    // Render Books
+    function renderBooks() {
+
+        const container = document.getElementById("booksContainer");
+
+        const search = document.getElementById("searchInput")
+            .value.trim().toLowerCase();
+
+        const category = document.getElementById("filterCategory").value;
+
+        const filtered = books.filter(book => {
+
+            const matchesSearch =
+                book.title.toLowerCase().includes(search) ||
+                book.author.toLowerCase().includes(search);
+
+            const matchesCategory =
+                !category || String(book.category_id) === category;
+
+            return matchesSearch && matchesCategory;
+
+        });
+
+        if (filtered.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty">
+                    <i class="fa-solid fa-book-open fa-2x"></i>
+                    <h3>No Books Found</h3>
+                    <p>Add a new book or change your search.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = `
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Cover</th>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Total</th>
+                        <th>Available</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${filtered.map(book => `
+
+                        <tr>
+
+                            <td>
+                                ${
+                                    book.cover_url
+                                    ? `<img class="book-cover"
+                                        src="${escapeHTML(book.cover_url)}"
+                                        alt="Cover">`
+                                    : '<i class="fa-solid fa-book fa-2x"></i>'
+                                }
+                            </td>
+
+                            <td>${escapeHTML(book.title)}</td>
+
+                            <td>${escapeHTML(book.author)}</td>
+
+                            <td>${escapeHTML(book.categories?.name || "-")}</td>
+
+                            <td>${book.total_copies}</td>
+
+                            <td>
+                                <span class="badge ${
+                                    book.available_copies > 0
+                                    ? "available"
+                                    : "unavailable"
+                                }">
+                                    ${book.available_copies}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <button class="action-btn edit-btn"
+                                    onclick="editBook(${book.id})">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+
+                                <button class="action-btn delete-btn"
+                                    onclick="deleteBook(${book.id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    `).join("")}
+
+                </tbody>
+
+            </table>
+        `;
+
+    }
+
+
+    // Upload Cover Image
+    async function uploadCover(file) {
+
+        if (!file) return null;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error("Only JPG, PNG and WEBP images are allowed.");
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("Image size must be less than 5 MB.");
+        }
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        const filePath =
+            `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+        const { error } = await client.storage
+            .from("book-covers")
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                upsert: false
+            });
+
+        if (error) throw error;
+
+        const { data } = client.storage
+            .from("book-covers")
+            .getPublicUrl(filePath);
+
+        return data.publicUrl;
+
+    }
+
+
+    // Add / Update Book
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const saveBtn = document.getElementById("saveBtn");
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        messageBox.innerHTML = "";
+
+        try {
+
+            const title = document.getElementById("title").value.trim();
+            const author = document.getElementById("author").value.trim();
+            const categoryId = document.getElementById("category").value;
+            const isbn = document.getElementById("isbn").value.trim();
+            const publisher = document.getElementById("publisher").value.trim();
+            const yearValue = document.getElementById("publicationYear").value;
+            const totalCopies = Number(document.getElementById("totalCopies").value);
+            const description = document.getElementById("description").value.trim();
+
+            if (!title || !author || !categoryId) {
+                throw new Error("Please fill all required fields.");
+            }
+
+            if (!Number.isInteger(totalCopies) || totalCopies < 1) {
+                throw new Error("Total copies must be at least 1.");
+            }
+
+            const selectedImage =
+                document.getElementById("coverImage").files[0];
+
+            let coverUrl = editingBook?.cover_url || null;
+
+            if (selectedImage) {
+                coverUrl = await uploadCover(selectedImage);
+            }
+
+            let availableCopies = totalCopies;
+
+            if (editingBook) {
+
+                const issuedCopies =
+                    editingBook.total_copies - editingBook.available_copies;
+
+                availableCopies = totalCopies - issuedCopies;
+
+                if (availableCopies < 0) {
+                    throw new Error(
+                        "Total copies cannot be less than currently issued copies (" +
+                        issuedCopies + ")."
+                    );
+                }
+
+            }
+
+            const bookData = {
+
+                title,
+                author,
+                category_id: Number(categoryId),
+                isbn: isbn || null,
+                publisher: publisher || null,
+                publication_year: yearValue ? Number(yearValue) : null,
+                description: description || null,
+                cover_url: coverUrl,
+                total_copies: totalCopies,
+                available_copies: availableCopies
+
+            };
+
+            let result;
+
+            if (editingBook) {
+
+                result = await client
+                    .from("books")
+                    .update(bookData)
+                    .eq("id", editingBook.id);
+
+            } else {
+
+                result = await client
+                    .from("books")
+                    .insert([bookData]);
+
+            }
+
+            if (result.error) throw result.error;
+
+            showMessage(
+                editingBook
+                ? "Book updated successfully!"
+                : "New book added successfully!",
+                "success"
+            );
+
+            resetForm();
+
+            await loadBooks();
+
+        } catch (error) {
+
+            console.error(error);
+            showMessage(error.message, "error");
+
+        } finally {
+
+            saveBtn.disabled = false;
+
+            saveBtn.innerHTML = editingBook
+                ? '<i class="fa-solid fa-floppy-disk"></i> Update Book'
+                : '<i class="fa-solid fa-plus"></i> Add Book';
+
+        }
+
+    });
+
+
+    // Edit Book
+    function editBook(id) {
+
+        const book = books.find(item => item.id === id);
+
+        if (!book) return;
+
+        editingBook = book;
+
+        document.getElementById("bookId").value = book.id;
+        document.getElementById("title").value = book.title;
+        document.getElementById("author").value = book.author;
+        document.getElementById("category").value = book.category_id;
+        document.getElementById("isbn").value = book.isbn || "";
+        document.getElementById("publisher").value = book.publisher || "";
+        document.getElementById("publicationYear").value =
+            book.publication_year || "";
+
+        document.getElementById("totalCopies").value =
+            book.total_copies;
+
+        document.getElementById("description").value =
+            book.description || "";
+
+        document.getElementById("formHeading").innerHTML =
+            '<i class="fa-solid fa-pen"></i> Edit Book';
+
+        document.getElementById("saveBtn").innerHTML =
+            '<i class="fa-solid fa-floppy-disk"></i> Update Book';
+
+        document.getElementById("cancelBtn").classList.remove("hidden");
+
+        const preview = document.getElementById("imagePreview");
+
+        if (book.cover_url) {
+            preview.src = book.cover_url;
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+
+        document.getElementById("coverImage").value = "";
+
+        document.getElementById("formSection").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    }
+
+
+    // Delete Book
+    async function deleteBook(id) {
+
+        const book = books.find(item => item.id === id);
+
+        if (!book) return;
+
+        const confirmed = confirm(
+            `Are you sure you want to delete "${book.title}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const { error } = await client
+                .from("books")
+                .delete()
+                .eq("id", id);
+
+            if (error) throw error;
+
+            showMessage("Book deleted successfully!", "success");
+
+            await loadBooks();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                "Unable to delete this book. It may have existing issue records. " +
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // Reset Form
+    function resetForm() {
+
+        form.reset();
+
+        editingBook = null;
+
+        document.getElementById("bookId").value = "";
+
+        document.getElementById("formHeading").innerHTML =
+            '<i class="fa-solid fa-plus"></i> Add New Book';
+
+        document.getElementById("saveBtn").innerHTML =
+            '<i class="fa-solid fa-plus"></i> Add Book';
+
+        document.getElementById("cancelBtn").classList.add("hidden");
+
+        document.getElementById("imagePreview").style.display = "none";
+
+    }
+
+
+    // Image Preview
+    document.getElementById("coverImage")
+        .addEventListener("change", function() {
+
+            const file = this.files[0];
+
+            if (!file) return;
+
+            const preview = document.getElementById("imagePreview");
+
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+
+        });
+
+
+    // Messages
+    function showMessage(text, type) {
+
+        messageBox.innerHTML = `
+            <div class="message ${type}">
+                ${escapeHTML(text)}
+            </div>
+        `;
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    }
+
+
+    // Escape HTML
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    // Search
+    document.getElementById("searchInput")
+        .addEventListener("input", renderBooks);
+
+
+    // Category Filter
+    document.getElementById("filterCategory")
+        .addEventListener("change", renderBooks);
+
+
+    // Refresh
+    document.getElementById("refreshBtn")
+        .addEventListener("click", async () => {
+
+            try {
+                await loadBooks();
+                showMessage("Book list refreshed.", "success");
+            } catch (error) {
+                showMessage(error.message, "error");
+            }
+
+        });
+
+
+    // Cancel Edit
+    document.getElementById("cancelBtn")
+        .addEventListener("click", resetForm);
+
+
+    // Logout
+    document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+
+            const { error } = await client.auth.signOut();
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            window.location.href = "../login.html";
+
+        });
+
+
+    // Initialize
+    async function initializePage() {
+
+        try {
+
+            const isAdmin = await checkAdmin();
+
+            if (!isAdmin) return;
+
+            await loadCategories();
+            await loadBooks();
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("booksContainer").innerHTML = `
+                <div class="message error">
+                    Unable to load page: ${escapeHTML(error.message)}
+                </div>
+            `;
+
+        }
+
+    }
+
+    initializePage();
+
+</script>
+
+</body>
+</html>

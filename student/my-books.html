@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Books - SUG Library</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/student.css">
+
+    <style>
+        .mybooks-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .book-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: #172554;
+            color: white;
+            border-color: #172554;
+        }
+
+        .books-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .book-card h3 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .book-card p {
+            margin: 7px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 10px 0;
+            text-transform: capitalize;
+        }
+
+        .pending { background: #fef3c7; color: #92400e; }
+        .approved { background: #dbeafe; color: #1e40af; }
+        .issued { background: #dcfce7; color: #166534; }
+        .returned { background: #e0e7ff; color: #3730a3; }
+        .rejected { background: #fee2e2; color: #991b1b; }
+
+        .empty-message,
+        .loading-message {
+            text-align: center;
+            padding: 45px 20px;
+            background: white;
+            border-radius: 12px;
+            color: #666;
+            border: 1px solid #eee;
+            grid-column: 1 / -1;
+        }
+
+        .error-message {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .mybooks-container {
+                padding: 15px;
+                margin: 20px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mybooks-container">
+
+        <a href="dashboard.html" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+        <div class="page-heading">
+            <h1>My Books 📚</h1>
+            <p>Manage your book requests and borrowing history.</p>
+        </div>
+
+        <div class="book-tabs">
+            <button class="tab-btn active" data-filter="all">All Books</button>
+            <button class="tab-btn" data-filter="pending">Pending</button>
+            <button class="tab-btn" data-filter="issued">Issued</button>
+            <button class="tab-btn" data-filter="returned">Returned</button>
+            <button class="tab-btn" data-filter="rejected">Rejected</button>
+        </div>
+
+        <div id="message"></div>
+
+        <div id="booksList" class="books-list">
+            <div class="loading-message">Loading your books...</div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+
+    <script>
+        const client = window.supabaseClient;
+
+        let allBooks = [];
+        let currentFilter = "all";
+
+        async function loadMyBooks() {
+
+            const message = document.getElementById("message");
+            const booksList = document.getElementById("booksList");
+
+            try {
+
+                const { data: { session }, error: authError } =
+                    await client.auth.getSession();
+
+                if (authError) throw authError;
+
+                if (!session) {
+                    window.location.href = "../login.html";
+                    return;
+                }
+
+                const user = session.user;
+
+                const { data, error } = await client
+                    .from("issues")
+                    .select(`
+                        id,
+                        book_id,
+                        requested_at,
+                        issue_date,
+                        due_date,
+                        return_date,
+                        status,
+                        books (
+                            title,
+                            author,
+                            cover_url
+                        )
+                    `)
+                    .eq("student_id", user.id)
+                    .order("created_at", { ascending: false });
+
+                if (error) throw error;
+
+                allBooks = data || [];
+
+                renderBooks();
+
+            } catch (error) {
+
+                console.error("My Books Error:", error);
+
+                message.innerHTML = `
+                    <div class="error-message">
+                        Unable to load your books: ${escapeHTML(error.message)}
+                    </div>
+                `;
+
+                booksList.innerHTML = "";
+
+            }
+        }
+
+        function renderBooks() {
+
+            const booksList = document.getElementById("booksList");
+
+            let filteredBooks = allBooks;
+
+            if (currentFilter !== "all") {
+                filteredBooks = allBooks.filter(book =>
+                    book.status === currentFilter
+                );
+            }
+
+            if (filteredBooks.length === 0) {
+                booksList.innerHTML = `
+                    <div class="empty-message">
+                        <h3>No Books Found 📚</h3>
+                        <p>There are no books in this category right now.</p>
+                        <br>
+                        <a href="../books.html">Explore Books</a>
+                    </div>
+                `;
+                return;
+            }
+
+            booksList.innerHTML = filteredBooks.map(book => {
+
+                const details = book.books || {};
+
+                return `
+                    <div class="book-card">
+
+                        <h3>${escapeHTML(details.title || "Book information unavailable")}</h3>
+
+                        <p>
+                            <strong>Author:</strong>
+                            ${escapeHTML(details.author || "Unknown")}
+                        </p>
+
+                        <span class="status ${escapeHTML(book.status)}">
+                            ${escapeHTML(book.status)}
+                        </span>
+
+                        <p>
+                            <strong>Request Date:</strong>
+                            ${formatDate(book.requested_at)}
+                        </p>
+
+                        ${book.issue_date ? `
+                            <p>
+                                <strong>Issue Date:</strong>
+                                ${formatDate(book.issue_date)}
+                            </p>
+                        ` : ""}
+
+                        ${book.due_date ? `
+                            <p>
+                                <strong>Due Date:</strong>
+                                ${formatDate(book.due_date)}
+                            </p>
+                        ` : ""}
+
+                        ${book.return_date ? `
+                            <p>
+                                <strong>Return Date:</strong>
+                                ${formatDate(book.return_date)}
+                            </p>
+                        ` : ""}
+
+                    </div>
+                `;
+
+            }).join("");
+        }
+
+        function formatDate(date) {
+
+            if (!date) return "Not available";
+
+            return new Date(date).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                document.querySelectorAll(".tab-btn").forEach(btn =>
+                    btn.classList.remove("active")
+                );
+
+                button.classList.add("active");
+
+                currentFilter = button.dataset.filter;
+
+                renderBooks();
+
+            });
+
+        });
+
+        loadMyBooks();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Details - SUG Library</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .details-container {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 30px;
+            color: #a66b42;
+            text-decoration: none;
+        }
+
+        .book-details {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .book-cover {
+            background: #f5f2ed;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .book-cover img {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+        }
+
+        .book-info h1 {
+            font-size: 38px;
+            margin: 15px 0;
+            color: #252525;
+        }
+
+        .book-info p {
+            color: #666;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        .book-info h4 {
+            margin-top: 20px;
+        }
+
+        .book-meta {
+            margin-top: 20px;
+            line-height: 2;
+            color: #555;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #e6f7ed;
+            color: #16834a;
+            margin-top: 15px;
+        }
+
+        .not-available {
+            background: #fdecea;
+            color: #c0392b;
+        }
+
+        .request-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 25px;
+            background: #a66b42;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .request-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .request-message {
+            margin-top: 18px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .request-success {
+            display: block;
+            background: #e6f7ed;
+            color: #16834a;
+        }
+
+        .request-error {
+            display: block;
+            background: #fdecea;
+            color: #c0392b;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        @media(max-width: 700px) {
+            .book-details {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .book-info h1 {
+                font-size: 28px;
+            }
+
+            .book-cover img {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="container nav-content">
+
+        <a href="index.html" class="logo">
+            <i class="fa-solid fa-book-open"></i> SUG<span>.</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="books.html" class="active">Explore Books</a>
+            <a href="index.html#categories">Categories</a>
+            <a href="index.html#about">About Us</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="register-btn">Get Started</a>
+        </div>
+
+    </div>
+</header>
+
+<main class="details-container">
+
+    <a href="books.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Books
+    </a>
+
+    <div id="bookDetails">
+        <div class="error-message">
+            <h2>Loading Book Details...</h2>
+            <p>Please wait.</p>
+        </div>
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="copyright">
+        © 2026 SUG Library Management System. All rights reserved.
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+
+    const container = document.getElementById("bookDetails");
+
+    const params = new URLSearchParams(window.location.search);
+    const bookId = params.get("id");
+
+    let selectedBook = null;
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    // Load selected book from Supabase
+    async function loadBookDetails() {
+
+        if (!bookId || !/^\d+$/.test(bookId)) {
+            showError("Book Not Found", "Invalid book ID.");
+            return;
+        }
+
+        const { data: book, error } = await window.supabaseClient
+            .from("books")
+            .select(`
+                id,
+                title,
+                author,
+                isbn,
+                description,
+                cover_url,
+                publisher,
+                publication_year,
+                total_copies,
+                available_copies,
+                categories(name)
+            `)
+            .eq("id", bookId)
+            .single();
+
+        if (error) {
+            console.error("Book Details Error:", error.message);
+            showError("Unable to Load Book", error.message);
+            return;
+        }
+
+        if (!book) {
+            showError("Book Not Found", "This book does not exist.");
+            return;
+        }
+
+        selectedBook = book;
+        displayBook(book);
+    }
+
+    // Display book information
+    function displayBook(book) {
+
+        const available = Number(book.available_copies) > 0;
+
+        const image = book.cover_url ||
+            "https://placehold.co/300x400?text=Book+Cover";
+
+        const category = book.categories?.name || "Uncategorized";
+
+        container.innerHTML = `
+
+            <div class="book-details">
+
+                <div class="book-cover">
+                    <img
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(book.title)}"
+                        onerror="this.onerror=null; this.src='https://placehold.co/300x400?text=Book+Cover'">
+                </div>
+
+                <div class="book-info">
+
+                    <span class="small-heading">
+                        ${escapeHTML(category)}
+                    </span>
+
+                    <h1>${escapeHTML(book.title)}</h1>
+
+                    <h4>
+                        Author: ${escapeHTML(book.author)}
+                    </h4>
+
+                    <p>
+                        ${escapeHTML(book.description || "No description available for this book.")}
+                    </p>
+
+                    <div class="book-meta">
+
+                        <div>
+                            <strong>ISBN:</strong>
+                            ${escapeHTML(book.isbn || "Not Available")}
+                        </div>
+
+                        <div>
+                            <strong>Publisher:</strong>
+                            ${escapeHTML(book.publisher || "Not Available")}
+                        </div>
+
+                        <div>
+                            <strong>Publication Year:</strong>
+                            ${escapeHTML(book.publication_year || "Not Available")}
+                        </div>
+
+                        <div>
+                            <strong>Total Copies:</strong>
+                            ${escapeHTML(book.total_copies)}
+                        </div>
+
+                        <div>
+                            <strong>Available Copies:</strong>
+                            ${escapeHTML(book.available_copies)}
+                        </div>
+
+                    </div>
+
+                    <span class="status ${available ? '' : 'not-available'}">
+                        ${available ? 'Available' : 'Currently Not Available'}
+                    </span>
+
+                    <br>
+
+                    <button
+                        id="requestButton"
+                        class="request-btn"
+                        ${available ? '' : 'disabled'}>
+
+                        ${available ? 'Request This Book' : 'Not Available'}
+
+                    </button>
+
+                    <div id="requestMessage" class="request-message"></div>
+
+                </div>
+
+            </div>
+        `;
+
+        document.getElementById("requestButton")
+            .addEventListener("click", requestBook);
+    }
+
+    // Show request messages
+    function showRequestMessage(message, type) {
+
+        const messageBox = document.getElementById("requestMessage");
+
+        messageBox.className = "request-message " +
+            (type === "success" ? "request-success" : "request-error");
+
+        messageBox.textContent = message;
+    }
+
+    // Request book from Supabase
+    async function requestBook() {
+
+        const button = document.getElementById("requestButton");
+
+        button.disabled = true;
+        button.textContent = "Processing...";
+
+        try {
+
+            // Check login
+            const { data: { session }, error: authError } =
+                await window.supabaseClient.auth.getSession();
+
+            if (authError) throw authError;
+
+            // Redirect if student is not logged in
+            if (!session) {
+
+                window.location.href =
+                    "login.html?redirect=" +
+                    encodeURIComponent("book-details.html?id=" + bookId);
+
+                return;
+            }
+
+            const user = session.user;
+
+            // Check if book is still available
+            const { data: latestBook, error: bookError } =
+                await window.supabaseClient
+                    .from("books")
+                    .select("available_copies")
+                    .eq("id", bookId)
+                    .single();
+
+            if (bookError) throw bookError;
+
+            if (!latestBook || Number(latestBook.available_copies) <= 0) {
+
+                showRequestMessage(
+                    "Sorry! This book is currently unavailable.",
+                    "error"
+                );
+
+                button.textContent = "Not Available";
+                return;
+            }
+
+            // Check existing active request
+            const { data: existingRequests, error: checkError } =
+                await window.supabaseClient
+                    .from("issues")
+                    .select("id,status")
+                    .eq("book_id", Number(bookId))
+                    .eq("student_id", user.id)
+                    .in("status", ["pending", "approved", "issued"]);
+
+            if (checkError) throw checkError;
+
+            if (existingRequests && existingRequests.length > 0) {
+
+                showRequestMessage(
+                    "You already have an active request or issue for this book.",
+                    "error"
+                );
+
+                button.textContent = "Already Requested";
+                return;
+            }
+
+            // Insert new request
+            const { error: insertError } =
+                await window.supabaseClient
+                    .from("issues")
+                    .insert({
+                        book_id: Number(bookId),
+                        student_id: user.id,
+                        status: "pending"
+                    });
+
+            if (insertError) throw insertError;
+
+            showRequestMessage(
+                "Your book request has been submitted successfully! Waiting for Admin approval.",
+                "success"
+            );
+
+            button.textContent = "Request Submitted";
+
+        } catch (error) {
+
+            console.error("Book Request Error:", error);
+
+            showRequestMessage(
+                error.message || "Something went wrong. Please try again.",
+                "error"
+            );
+
+            button.disabled = false;
+            button.textContent = "Request This Book";
+        }
+    }
+
+    // Show error
+    function showError(title, message) {
+
+        container.innerHTML = `
+
+            <div class="error-message">
+
+                <h2>${escapeHTML(title)}</h2>
+
+                <p>${escapeHTML(message)}</p>
+
+                <a href="books.html" class="request-btn">
+                    Explore Books
+                </a>
+
+            </div>
+
+        `;
+    }
+
+    // Initialize page
+    loadBookDetails();
+
+</script>
+
+</body>
+</html>

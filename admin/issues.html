@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Requests - SUG Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f6fa;
+            color: #252525;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            padding: 10px;
+            margin-bottom: 35px;
+        }
+
+        .logo span {
+            color: #d6a77a;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 14px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #334681;
+            color: white;
+        }
+
+        .sidebar a i {
+            width: 25px;
+        }
+
+        .logout-btn {
+            cursor: pointer;
+            border: none;
+            background: #dc2626;
+            color: white;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .admin-info {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 9px 14px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #172554;
+            color: white;
+            border-color: #172554;
+        }
+
+        .refresh-btn {
+            padding: 10px 15px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            color: #777;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            text-transform: capitalize;
+            display: inline-block;
+        }
+
+        .pending { background: #fef3c7; color: #92400e; }
+        .approved { background: #dbeafe; color: #1d4ed8; }
+        .issued { background: #dcfce7; color: #166534; }
+        .returned { background: #e0e7ff; color: #3730a3; }
+        .rejected { background: #fee2e2; color: #991b1b; }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .approve { background: #16a34a; }
+        .reject { background: #dc2626; }
+        .issue { background: #2563eb; }
+        .return { background: #7c3aed; }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading, .empty {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 8px;
+            }
+
+            .logo {
+                font-size: 17px;
+                padding: 5px;
+            }
+
+            .sidebar a {
+                text-align: center;
+                padding: 14px 5px;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 17px;
+            }
+
+            .logout-btn {
+                font-size: 0;
+            }
+
+            .main {
+                margin-left: 65px;
+                padding: 18px 12px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .admin-info {
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <i class="fa-solid fa-book-open"></i> SUG<span>.</span>
+    </div>
+
+    <a href="dashboard.html">
+        <i class="fa-solid fa-gauge"></i> Dashboard
+    </a>
+
+    <a href="books.html">
+        <i class="fa-solid fa-book"></i> Manage Books
+    </a>
+
+    <a href="students.html">
+        <i class="fa-solid fa-users"></i> Students
+    </a>
+
+    <a href="issues.html" class="active">
+        <i class="fa-solid fa-book-open-reader"></i> Book Requests
+    </a>
+
+    <button class="logout-btn" id="logoutBtn">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+
+</aside>
+
+
+<main class="main">
+
+    <div class="topbar">
+        <h1>Book Requests</h1>
+
+        <div class="admin-info">
+            <i class="fa-solid fa-user-shield"></i>
+            <span id="adminName">Admin</span>
+        </div>
+    </div>
+
+    <div id="message"></div>
+
+    <section class="section">
+
+        <div class="toolbar">
+
+            <div class="filters">
+                <button class="filter-btn active" data-status="all">All</button>
+                <button class="filter-btn" data-status="pending">Pending</button>
+                <button class="filter-btn" data-status="approved">Approved</button>
+                <button class="filter-btn" data-status="issued">Issued</button>
+                <button class="filter-btn" data-status="returned">Returned</button>
+                <button class="filter-btn" data-status="rejected">Rejected</button>
+            </div>
+
+            <button class="refresh-btn" id="refreshBtn">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+
+        </div>
+
+        <div class="table-wrapper" id="requestsContainer">
+            <div class="loading">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading requests...
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+
+<script>
+
+    const client = window.supabaseClient;
+
+    let allRequests = [];
+    let currentFilter = "all";
+
+
+    // Check Admin Login
+    async function checkAdmin() {
+
+        const { data: { session }, error } =
+            await client.auth.getSession();
+
+        if (error) throw error;
+
+        if (!session) {
+            window.location.href = "../login.html";
+            return false;
+        }
+
+        const { data: profile, error: profileError } =
+            await client
+                .from("profiles")
+                .select("full_name, role")
+                .eq("id", session.user.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        if (profile.role !== "admin") {
+            alert("Admin access denied!");
+            window.location.href = "../student/dashboard.html";
+            return false;
+        }
+
+        document.getElementById("adminName").textContent =
+            profile.full_name || "Admin";
+
+        return true;
+    }
+
+
+    // Load Requests
+    async function loadRequests() {
+
+        const container =
+            document.getElementById("requestsContainer");
+
+        container.innerHTML = `
+            <div class="loading">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading requests...
+            </div>
+        `;
+
+        const { data, error } = await client
+            .from("issues")
+            .select(`
+                id,
+                status,
+                requested_at,
+                issue_date,
+                due_date,
+                return_date,
+                books(title, author, available_copies),
+                profiles(full_name, student_id)
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        allRequests = data || [];
+
+        renderRequests();
+
+    }
+
+
+    // Render Requests
+    function renderRequests() {
+
+        const container =
+            document.getElementById("requestsContainer");
+
+        let filtered = allRequests;
+
+        if (currentFilter !== "all") {
+            filtered = allRequests.filter(
+                item => item.status === currentFilter
+            );
+        }
+
+        if (filtered.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty">
+                    <i class="fa-solid fa-book-open fa-2x"></i>
+                    <h3>No Requests Found</h3>
+                    <p>There are no ${currentFilter === "all" ? "" : currentFilter} requests.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = `
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Author</th>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Request Date</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${filtered.map(item => `
+
+                        <tr>
+
+                            <td>${escapeHTML(item.books?.title || "Unknown")}</td>
+
+                            <td>${escapeHTML(item.books?.author || "-")}</td>
+
+                            <td>${escapeHTML(item.profiles?.full_name || "Unknown")}</td>
+
+                            <td>${escapeHTML(item.profiles?.student_id || "-")}</td>
+
+                            <td>${formatDate(item.requested_at)}</td>
+
+                            <td>
+                                <span class="badge ${escapeHTML(item.status)}">
+                                    ${escapeHTML(item.status)}
+                                </span>
+                            </td>
+
+                            <td>${formatDate(item.due_date)}</td>
+
+                            <td>
+                                <div class="actions">
+                                    ${getActionButtons(item)}
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    `).join("")}
+
+                </tbody>
+
+            </table>
+        `;
+    }
+
+
+    // Action Buttons
+    function getActionButtons(item) {
+
+        if (item.status === "pending") {
+
+            return `
+                <button class="action-btn approve"
+                    onclick="reviewRequest(${item.id}, 'approve')">
+                    <i class="fa-solid fa-check"></i> Approve
+                </button>
+
+                <button class="action-btn reject"
+                    onclick="reviewRequest(${item.id}, 'reject')">
+                    <i class="fa-solid fa-xmark"></i> Reject
+                </button>
+            `;
+        }
+
+        if (item.status === "approved") {
+
+            return `
+                <button class="action-btn issue"
+                    onclick="issueBook(${item.id})">
+                    <i class="fa-solid fa-book"></i> Issue Book
+                </button>
+            `;
+        }
+
+        if (item.status === "issued") {
+
+            return `
+                <button class="action-btn return"
+                    onclick="returnBook(${item.id})">
+                    <i class="fa-solid fa-rotate-left"></i> Return Book
+                </button>
+            `;
+        }
+
+        return "-";
+    }
+
+
+    // Approve / Reject Request
+    async function reviewRequest(id, action) {
+
+        const message = action === "approve"
+            ? "Approve this book request?"
+            : "Reject this book request?";
+
+        if (!confirm(message)) return;
+
+        await performAction(async () => {
+
+            const { error } = await client.rpc(
+                "admin_review_request",
+                {
+                    p_issue_id: id,
+                    p_action: action
+                }
+            );
+
+            if (error) throw error;
+
+            return action === "approve"
+                ? "Book request approved successfully!"
+                : "Book request rejected successfully!";
+
+        });
+
+    }
+
+
+    // Issue Book
+    async function issueBook(id) {
+
+        if (!confirm("Issue this book to the student?")) return;
+
+        await performAction(async () => {
+
+            const { error } = await client.rpc(
+                "admin_issue_book",
+                {
+                    p_issue_id: id
+                }
+            );
+
+            if (error) throw error;
+
+            return "Book issued successfully! Stock updated. Return period: 14 days.";
+
+        });
+
+    }
+
+
+    // Return Book
+    async function returnBook(id) {
+
+        if (!confirm("Confirm that this book has been returned?")) return;
+
+        await performAction(async () => {
+
+            const { error } = await client.rpc(
+                "admin_return_book",
+                {
+                    p_issue_id: id
+                }
+            );
+
+            if (error) throw error;
+
+            return "Book returned successfully! Stock updated.";
+
+        });
+
+    }
+
+
+    // Common Action Handler
+    async function performAction(callback) {
+
+        const messageBox = document.getElementById("message");
+
+        messageBox.innerHTML = "";
+
+        try {
+
+            const successMessage = await callback();
+
+            messageBox.innerHTML = `
+                <div class="success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    ${escapeHTML(successMessage)}
+                </div>
+            `;
+
+            await loadRequests();
+
+        } catch (error) {
+
+            console.error(error);
+
+            messageBox.innerHTML = `
+                <div class="error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // Date Format
+    function formatDate(date) {
+
+        if (!date) return "-";
+
+        return new Date(date).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+    }
+
+
+    // HTML Security
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    // Filters
+    document.querySelectorAll(".filter-btn").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            document.querySelectorAll(".filter-btn").forEach(btn =>
+                btn.classList.remove("active")
+            );
+
+            button.classList.add("active");
+
+            currentFilter = button.dataset.status;
+
+            renderRequests();
+
+        });
+
+    });
+
+
+    // Refresh
+    document.getElementById("refreshBtn")
+        .addEventListener("click", async () => {
+
+            try {
+                document.getElementById("message").innerHTML = "";
+                await loadRequests();
+            } catch (error) {
+                document.getElementById("message").innerHTML = `
+                    <div class="error">${escapeHTML(error.message)}</div>
+                `;
+            }
+
+        });
+
+
+    // Logout
+    document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+
+            const { error } = await client.auth.signOut();
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            window.location.href = "../login.html";
+
+        });
+
+
+    // Initialize
+    async function initializePage() {
+
+        try {
+
+            const isAdmin = await checkAdmin();
+
+            if (!isAdmin) return;
+
+            await loadRequests();
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("requestsContainer").innerHTML = `
+                <div class="error">
+                    Unable to load requests: ${escapeHTML(error.message)}
+                </div>
+            `;
+
+        }
+
+    }
+
+    initializePage();
+
+</script>
+
+</body>
+</html>
